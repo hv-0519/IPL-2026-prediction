@@ -1,0 +1,415 @@
+/* IPL 2026 Predictor - Custom Styles */
+
+:root {
+    --ipl-purple: #6A1B9A;
+    --ipl-gold: #FFD700;
+    --ipl-orange: #FF6F00;
+    --ipl-blue: #1565C0;
+    --ipl-green: #2E7D32;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+/* Navigation */
+.navbar {
+    background: linear-gradient(135deg, var(--ipl-purple) 0%, var(--ipl-blue) 100%) !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.navbar-brand {
+    font-size: 1.8rem;
+    font-weight: bold;
+}
+
+.navbar-brand i {
+    color: var(--ipl-gold);
+}
+
+/* Hero Section */
+.hero-section {
+    padding: 60px 0;
+    color: white;
+}
+
+.gradient-text {
+    background: linear-gradient(45deg, var(--ipl-gold), var(--ipl-orange));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.feature-badges {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.feature-badges .badge {
+    padding: 10px 20px;
+    font-size: 1rem;
+}
+
+/* Prediction Card */
+.prediction-card {
+    background: white;
+    border-radius: 20px;
+    border: none;
+}
+
+.prediction-card .card-title {
+    color: var(--ipl-purple);
+    font-weight: 600;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+}
+
+.form-select, .form-control {
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+    padding: 12px;
+    transition: all 0.3s;
+}
+
+.form-select:focus, .form-control:focus {
+    border-color: var(--ipl-purple);
+    box-shadow: 0 0 0 0.2rem rgba(106, 27, 154, 0.15);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--ipl-purple) 0%, var(--ipl-blue) 100%);
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+/* Result Card */
+.result-card {
+    border: none;
+    border-radius: 20px;
+    margin-bottom: 40px;
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.team-result {
+    text-align: center;
+}
+
+.team-result h4 {
+    font-weight: bold;
+    color: #333;
+    font-size: 1.8rem;
+}
+
+.probability-circle {
+    display: flex;
+    justify-content: center;
+    margin: 30px 0;
+}
+
+.circular-progress {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: conic-gradient(var(--ipl-purple) 0deg, #e9ecef 0deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 1s ease-out;
+}
+
+.circular-progress::before {
+    content: '';
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: white;
+}
+
+.circular-progress span {
+    position: relative;
+    z-index: 1;
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: var(--ipl-purple);
+}
+
+.vs-badge {
+    background: linear-gradient(135deg, var(--ipl-gold) 0%, var(--ipl-orange) 100%);
+    color: white;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: bold;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+
+.score-text {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--ipl-blue);
+}
+
+/* Key Factors */
+.factor-comparison {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.factor-comparison h6 {
+    color: var(--ipl-purple);
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.comparison-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.team-value {
+    font-weight: bold;
+    padding: 8px 15px;
+    border-radius: 8px;
+    background: white;
+    min-width: 80px;
+    text-align: center;
+}
+
+.winner-announcement {
+    background: linear-gradient(135deg, var(--ipl-gold) 0%, var(--ipl-orange) 100%);
+    padding: 25px;
+    border-radius: 15px;
+    color: white;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+
+.winner-announcement h3 {
+    margin: 0;
+    font-weight: bold;
+}
+
+/* Tournament Cards */
+.trophy-card {
+    border: none;
+    border-radius: 20px;
+    transition: transform 0.3s;
+    overflow: hidden;
+}
+
+.trophy-card:hover {
+    transform: translateY(-10px);
+}
+
+.trophy-card.gold {
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    color: white;
+}
+
+.trophy-card.silver {
+    background: linear-gradient(135deg, #C0C0C0 0%, #808080 100%);
+    color: white;
+}
+
+.trophy-card.bronze {
+    background: linear-gradient(135deg, #CD7F32 0%, #8B4513 100%);
+    color: white;
+}
+
+.trophy-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+}
+
+.trophy-card .stats p {
+    margin: 8px 0;
+    font-size: 1.1rem;
+}
+
+/* Team Cards */
+.team-card {
+    border: none;
+    border-radius: 15px;
+    transition: all 0.3s;
+}
+
+.team-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+}
+
+.team-card .card-header {
+    background: linear-gradient(135deg, var(--ipl-purple) 0%, var(--ipl-blue) 100%);
+    padding: 20px;
+    border-radius: 15px 15px 0 0;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.stat-label {
+    font-weight: 600;
+    color: #666;
+}
+
+.stat-value {
+    font-weight: bold;
+    color: var(--ipl-purple);
+}
+
+.stat-item {
+    padding: 10px 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.stat-item:last-child {
+    border-bottom: none;
+}
+
+/* Tables */
+.table {
+    background: white;
+}
+
+.table thead {
+    background: linear-gradient(135deg, var(--ipl-purple) 0%, var(--ipl-blue) 100%);
+    color: white;
+}
+
+.table-hover tbody tr:hover {
+    background: rgba(106, 27, 154, 0.1);
+}
+
+/* Progress Bars */
+.progress {
+    height: 25px;
+    border-radius: 10px;
+}
+
+.progress-bar {
+    border-radius: 10px;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 30px 0;
+    }
+    
+    .feature-badges {
+        flex-direction: column;
+    }
+    
+    .vs-badge {
+        width: 70px;
+        height: 70px;
+        font-size: 22px;
+        margin: 15px 0;
+    }
+    
+    .circular-progress {
+        width: 150px;
+        height: 150px;
+    }
+    
+    .circular-progress::before {
+        width: 120px;
+        height: 120px;
+    }
+    
+    .circular-progress span {
+        font-size: 2rem;
+    }
+}
+
+/* Footer */
+footer {
+    margin-top: auto;
+    box-shadow: 0 -4px 15px rgba(0,0,0,0.2);
+}
+
+/* Loading Spinner */
+.spinner-border {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+/* Card Shadows */
+.shadow-lg {
+    box-shadow: 0 12px 35px rgba(0,0,0,0.15) !important;
+}
+
+/* Badges */
+.badge {
+    padding: 8px 15px;
+    font-weight: 600;
+}
+
+/* List Groups */
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #e9ecef;
+    padding: 15px;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
