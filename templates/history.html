@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IPL 2026 - Prediction History</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+      <div class="container">
+        <a class="navbar-brand" href="/">
+          <i class="fas fa-trophy"></i> IPL 2026 Predictor
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="/">Predict Match</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/tournament-prediction"
+                >Tournament Winner</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/teams">Teams</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/auction-impact">Auction Impact</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/analytics">Analytics</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" href="/history">History</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container mt-5">
+      <h2 class="text-center mb-5">
+        <i class="fas fa-history text-primary"></i> Prediction History
+      </h2>
+
+      <div class="card shadow-lg">
+        <div class="card-body">
+          {% if predictions|length > 0 %}
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead class="table-primary">
+                <tr>
+                  <th>#</th>
+                  <th>Teams</th>
+                  <th>Venue</th>
+                  <th>Win Probabilities</th>
+                  <th>Predicted Scores</th>
+                  <th>Date & Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for pred in predictions %}
+                <tr>
+                  <td>{{ pred.id }}</td>
+                  <td>
+                    <strong>{{ pred.team1 }}</strong> vs
+                    <strong>{{ pred.team2 }}</strong>
+                  </td>
+                  <td>{{ pred.venue }}</td>
+                  <td>
+                    <div class="mb-1">
+                      {{ pred.team1 }}:
+                      <span class="badge bg-success"
+                        >{{ pred.team1_win_prob }}%</span
+                      >
+                    </div>
+                    <div>
+                      {{ pred.team2 }}:
+                      <span class="badge bg-danger"
+                        >{{ pred.team2_win_prob }}%</span
+                      >
+                    </div>
+                  </td>
+                  <td>
+                    <div class="mb-1">
+                      {{ pred.team1 }}: {{ pred.predicted_score_team1 }}
+                    </div>
+                    <div>
+                      {{ pred.team2 }}: {{ pred.predicted_score_team2 }}
+                    </div>
+                  </td>
+                  <td><small>{{ pred.prediction_time }}</small></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-5">
+            <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+            <h4>No Predictions Yet</h4>
+            <p class="text-muted">Start making predictions to see them here!</p>
+            <a href="/" class="btn btn-primary">
+              <i class="fas fa-plus"></i> Make First Prediction
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <footer class="bg-dark text-white mt-5 py-4">
+      <div class="container text-center">
+        <p class="mb-0">
+          &copy; 2026 IPL Winner Predictor. Powered by Machine Learning.
+        </p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

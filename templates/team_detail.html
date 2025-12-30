@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ team_name }} - Team Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-trophy"></i> IPL 2026 Predictor
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Predict Match</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/tournament-prediction">Tournament Winner</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/teams">Teams</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/auction-impact">Auction Impact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/analytics">Analytics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/history">History</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <h2 class="text-center mb-4">{{ team_name }}</h2>
+
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Team Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="stat-item">
+                            <strong>Squad Strength:</strong> {{ stats.squad_strength }}/100
+                        </div>
+                        <div class="stat-item">
+                            <strong>Win Rate:</strong> {{ stats.win_rate }}%
+                        </div>
+                        <div class="stat-item">
+                            <strong>Total Wins:</strong> {{ stats.wins }}/{{ stats.matches }}
+                        </div>
+                        <div class="stat-item">
+                            <strong>Avg Runs:</strong> {{ stats.avg_runs }}
+                        </div>
+                        <div class="stat-item">
+                            <strong>Avg Strike Rate:</strong> {{ stats.avg_strike_rate }}
+                        </div>
+                        <div class="stat-item">
+                            <strong>Avg Wickets:</strong> {{ stats.avg_wickets }}
+                        </div>
+                        <div class="stat-item">
+                            <strong>Bowling Economy:</strong> {{ stats.avg_economy }}
+                        </div>
+                        <div class="stat-item">
+                            <strong>Auction Spent:</strong> ₹{{ stats.auction_spent }} Cr
+                        </div>
+                        <div class="stat-item">
+                            <strong>New Players:</strong> {{ stats.new_players }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card shadow-lg mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-gavel"></i> 2026 Auction Signings</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if auction_players %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Player</th>
+                                        <th>Role</th>
+                                        <th>Price (Cr)</th>
+                                        <th>Category</th>
+                                        <th>Nationality</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for player in auction_players %}
+                                    <tr>
+                                        <td><strong>{{ player.Player }}</strong></td>
+                                        <td>{{ player.Role }}</td>
+                                        <td>₹{{ player.Price_Cr }}</td>
+                                        <td><span class="badge bg-info">{{ player.Category }}</span></td>
+                                        <td>{{ player.Nationality }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No auction data available for this team.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card shadow-lg">
+                            <div class="card-header bg-warning text-dark">
+                                <h5 class="mb-0"><i class="fas fa-bat"></i> Top Batsmen</h5>
+                            </div>
+                            <div class="card-body">
+                                {% if top_batsmen %}
+                                <ul class="list-group">
+                                    {% for bat in top_batsmen %}
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>{{ bat.striker }}</span>
+                                        <span class="badge bg-primary">{{ bat.runs_scored }} runs</span>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <p class="text-muted">No batting data available.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <div class="card shadow-lg">
+                            <div class="card-header bg-danger text-white">
+                                <h5 class="mb-0"><i class="fas fa-ball"></i> Top Bowlers</h5>
+                            </div>
+                            <div class="card-body">
+                                {% if top_bowlers %}
+                                <ul class="list-group">
+                                    {% for bowl in top_bowlers %}
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>{{ bowl.bowler }}</span>
+                                        <span class="badge bg-danger">{{ bowl.wickets_taken }} wkts</span>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <p class="text-muted">No bowling data available.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/teams" class="btn btn-secondary btn-lg">
+                <i class="fas fa-arrow-left"></i> Back to All Teams
+            </a>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white mt-5 py-4">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2026 IPL Winner Predictor. Powered by Machine Learning.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

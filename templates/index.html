@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPL 2026 Winner Predictor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-trophy"></i> IPL 2026 Predictor
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link active" href="/">Predict Match</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/tournament-prediction">Tournament Winner</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/teams">Teams</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/auction-impact">Auction Impact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/analytics">Analytics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/history">History</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-4">
+                        <span class="gradient-text">IPL 2026</span><br>
+                        Winner Prediction
+                    </h1>
+                    <p class="lead mb-4">AI-powered predictions using 2025 match data & 2026 auction analysis</p>
+                    <div class="feature-badges">
+                        <span class="badge bg-warning"><i class="fas fa-brain"></i> ML Powered</span>
+                        <span class="badge bg-success"><i class="fas fa-gavel"></i> Auction Analysis</span>
+                        <span class="badge bg-info"><i class="fas fa-chart-line"></i> Real Data</span>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card prediction-card shadow-lg">
+                        <div class="card-body p-4">
+                            <h3 class="card-title mb-4">
+                                <i class="fas fa-magic text-warning"></i> Match Predictor
+                            </h3>
+                            <form id="predictionForm">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Team 1</label>
+                                        <select class="form-select" id="team1" required>
+                                            <option value="">Select Team</option>
+                                            {% for team in teams %}
+                                            <option value="{{ team }}">{{ team }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Team 2</label>
+                                        <select class="form-select" id="team2" required>
+                                            <option value="">Select Team</option>
+                                            {% for team in teams %}
+                                            <option value="{{ team }}">{{ team }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Venue</label>
+                                    <select class="form-select" id="venue" required>
+                                        <option value="">Select Venue</option>
+                                        {% for venue in venues %}
+                                        <option value="{{ venue }}">{{ venue }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-calculator"></i> Predict Winner
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-5" id="resultsSection" style="display: none;">
+        <div class="card result-card shadow-lg">
+            <div class="card-body p-4">
+                <h3 class="text-center mb-4">
+                    <i class="fas fa-trophy text-warning"></i> Match Prediction Result
+                </h3>
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="team-result">
+                            <h4 id="result-team1" class="text-center mb-3"></h4>
+                            <div class="probability-circle">
+                                <div class="circular-progress" id="team1-circle">
+                                    <span id="team1-prob-text">0%</span>
+                                </div>
+                            </div>
+                            <p class="text-center mt-3">
+                                <strong>Predicted Score:</strong><br>
+                                <span id="team1-score" class="score-text"></span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-center justify-content-center">
+                        <div class="vs-badge">VS</div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="team-result">
+                            <h4 id="result-team2" class="text-center mb-3"></h4>
+                            <div class="probability-circle">
+                                <div class="circular-progress" id="team2-circle">
+                                    <span id="team2-prob-text">0%</span>
+                                </div>
+                            </div>
+                            <p class="text-center mt-3">
+                                <strong>Predicted Score:</strong><br>
+                                <span id="team2-score" class="score-text"></span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-5">
+                    <h4 class="mb-4"><i class="fas fa-chart-bar text-primary"></i> Key Comparison Factors</h4>
+                    <div id="keyFactors"></div>
+                </div>
+
+                <div class="winner-announcement mt-4 text-center">
+                    <h3><i class="fas fa-award text-warning"></i> Predicted Winner: <span id="predicted-winner"></span></h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white mt-5 py-4">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2026 IPL Winner Predictor. Powered by Machine Learning & Real IPL Data.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
