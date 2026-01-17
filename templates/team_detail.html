@@ -24,6 +24,19 @@
                     <li class="nav-item"><a class="nav-link" href="/teams">Teams</a></li>
                     <li class="nav-item"><a class="nav-link" href="/auction-impact">Auction Impact</a></li>
                     <li class="nav-item"><a class="nav-link" href="/analytics">Analytics</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="advancedDropdown" role="button" data-bs-toggle="dropdown">
+                            Advanced Analysis
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/head-to-head"><i class="fas fa-handshake"></i> Head-to-Head</a></li>
+                            <li><a class="dropdown-item" href="/venue-analysis"><i class="fas fa-map-marker-alt"></i> Venue Analysis</a></li>
+                            <li><a class="dropdown-item" href="/season-trends"><i class="fas fa-chart-line"></i> Season Trends</a></li>
+                            <li><a class="dropdown-item" href="/toss-impact"><i class="fas fa-coins"></i> Toss Impact</a></li>
+                            <li><a class="dropdown-item" href="/player-performance"><i class="fas fa-user-circle"></i> Player Performance</a></li>
+                            <li><a class="dropdown-item" href="/ipl-timeline"><i class="fas fa-history"></i> IPL Timeline</a></li>
+                        </ul>
+                    </li>
                     <li class="nav-item"><a class="nav-link" href="/history">History</a></li>
                 </ul>
             </div>
@@ -112,15 +125,15 @@
                     <div class="col-md-6 mb-4">
                         <div class="card shadow-lg">
                             <div class="card-header bg-warning text-dark">
-                                <h5 class="mb-0"><i class="fas fa-bat"></i> Top Batsmen</h5>
+                                <h5 class="mb-0"><i class="fas fa-baseball-ball"></i> Top Batsmen</h5>
                             </div>
                             <div class="card-body">
                                 {% if top_batsmen %}
                                 <ul class="list-group">
                                     {% for bat in top_batsmen %}
                                     <li class="list-group-item d-flex justify-content-between">
-                                        <span>{{ bat.striker }}</span>
-                                        <span class="badge bg-primary">{{ bat.runs_scored }} runs</span>
+                                        <span>{{ bat.player }}</span>
+                                        <span class="badge bg-primary">{{ bat.total_runs }} runs</span>
                                     </li>
                                     {% endfor %}
                                 </ul>
@@ -134,7 +147,7 @@
                     <div class="col-md-6 mb-4">
                         <div class="card shadow-lg">
                             <div class="card-header bg-danger text-white">
-                                <h5 class="mb-0"><i class="fas fa-ball"></i> Top Bowlers</h5>
+                                <h5 class="mb-0"><i class="fas fa-bowling-ball"></i> Top Bowlers</h5>
                             </div>
                             <div class="card-body">
                                 {% if top_bowlers %}
@@ -142,7 +155,7 @@
                                     {% for bowl in top_bowlers %}
                                     <li class="list-group-item d-flex justify-content-between">
                                         <span>{{ bowl.bowler }}</span>
-                                        <span class="badge bg-danger">{{ bowl.wickets_taken }} wkts</span>
+                                        <span class="badge bg-danger">{{ bowl.wickets }} wkts</span>
                                     </li>
                                     {% endfor %}
                                 </ul>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Head-to-Head Analysis - IPL 2026</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-trophy"></i> IPL 2026 Predictor
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Predict Match</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/tournament-prediction">Tournament Winner</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/teams">Teams</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/auction-impact">Auction Impact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/analytics">Analytics</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" id="advancedDropdown" role="button" data-bs-toggle="dropdown">
+                            Advanced Analysis
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/head-to-head">Head-to-Head</a></li>
+                            <li><a class="dropdown-item" href="/venue-analysis">Venue Analysis</a></li>
+                            <li><a class="dropdown-item" href="/season-trends">Season Trends</a></li>
+                            <li><a class="dropdown-item" href="/toss-impact">Toss Impact</a></li>
+                            <li><a class="dropdown-item" href="/player-performance">Player Performance</a></li>
+                            <li><a class="dropdown-item" href="/ipl-timeline">IPL Timeline</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/history">History</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <h2 class="text-center mb-5">
+            <i class="fas fa-handshake text-danger"></i> Head-to-Head Historical Analysis
+            <br><small class="text-muted">15 Years of IPL Rivalry Data (2008-2025)</small>
+        </h2>
+
+        <div class="card shadow-lg mb-5">
+            <div class="card-body p-4">
+                <h4 class="mb-4"><i class="fas fa-search"></i> Select Teams to Compare</h4>
+                <form id="h2hForm">
+                    <div class="row">
+                        <div class="col-md-5">
+                            <label class="form-label">Team 1</label>
+                            <select class="form-select" id="team1" required>
+                                <option value="">Select Team</option>
+                                {% for team in teams %}
+                                <option value="{{ team }}">{{ team }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2 text-center d-flex align-items-end justify-content-center">
+                            <div class="vs-badge-small">VS</div>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Team 2</label>
+                            <select class="form-select" id="team2" required>
+                                <option value="">Select Team</option>
+                                {% for team in teams %}
+                                <option value="{{ team }}">{{ team }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">
+                        <i class="fas fa-chart-line"></i> Analyze Head-to-Head
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="resultsSection" style="display: none;">
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card shadow stat-card-h2h team1-card">
+                        <div class="card-body text-center">
+                            <h3 id="result-team1" class="mb-3"></h3>
+                            <h1 class="display-3 text-primary" id="team1-wins">0</h1>
+                            <p class="mb-0">Wins</p>
+                            <h4 class="text-primary mt-2" id="team1-percentage">0%</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow stat-card-h2h">
+                        <div class="card-body text-center">
+                            <h5 class="text-muted">Total Matches</h5>
+                            <h1 class="display-3" id="total-matches">0</h1>
+                            <p class="text-muted mb-0">Since 2008</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow stat-card-h2h team2-card">
+                        <div class="card-body text-center">
+                            <h3 id="result-team2" class="mb-3"></h3>
+                            <h1 class="display-3 text-danger" id="team2-wins">0</h1>
+                            <p class="mb-0">Wins</p>
+                            <h4 class="text-danger mt-2" id="team2-percentage">0%</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card shadow">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0"><i class="fas fa-fire"></i> Recent Form (Last 10 Matches)</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="recentFormChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card shadow">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Overall Win Distribution</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="winDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-map-marker-alt"></i> Venue-wise Performance</h5>
+                </div>
+                <div class="card-body">
+                    <div id="venueBreakdown"></div>
+                </div>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar-alt"></i> Season-wise Performance</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="seasonTrendsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white mt-5 py-4">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2026 IPL Winner Predictor. Powered by 15 Years of Historical Data.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('h2hForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const team1 = document.getElementById('team1').value;
+            const team2 = document.getElementById('team2').value;
+            
+            if (team1 === team2) {
+                alert('Please select different teams!');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/head-to-head-data', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({team1, team2})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data, team1, team2);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('An error occurred');
+                console.error(error);
+            }
+        });
+        
+        function displayResults(data, team1, team2) {
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+            
+            document.getElementById('result-team1').textContent = team1;
+            document.getElementById('result-team2').textContent = team2;
+            document.getElementById('total-matches').textContent = data.total_matches;
+            document.getElementById('team1-wins').textContent = data.team1_wins;
+            document.getElementById('team2-wins').textContent = data.team2_wins;
+            document.getElementById('team1-percentage').textContent = data.team1_win_percentage + '%';
+            document.getElementById('team2-percentage').textContent = data.team2_win_percentage + '%';
+            
+            // Recent form chart
+            const recentCtx = document.getElementById('recentFormChart').getContext('2d');
+            new Chart(recentCtx, {
+                type: 'bar',
+                data: {
+                    labels: [team1, team2],
+                    datasets: [{
+                        label: 'Wins in Last 10 Matches',
+                        data: [data.recent_team1_wins, data.recent_team2_wins],
+                        backgroundColor: ['rgba(13, 110, 253, 0.8)', 'rgba(220, 53, 69, 0.8)']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {legend: {display: false}},
+                    scales: {y: {beginAtZero: true, max: 10}}
+                }
+            });
+            
+            // Win distribution pie chart
+            const winCtx = document.getElementById('winDistributionChart').getContext('2d');
+            new Chart(winCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [team1, team2],
+                    datasets: [{
+                        data: [data.team1_wins, data.team2_wins],
+                        backgroundColor: ['rgba(13, 110, 253, 0.8)', 'rgba(220, 53, 69, 0.8)']
+                    }]
+                }
+            });
+            
+            // Venue breakdown
+            const venueDiv = document.getElementById('venueBreakdown');
+            venueDiv.innerHTML = '';
+            for (const [venue, stats] of Object.entries(data.venue_stats)) {
+                venueDiv.innerHTML += `
+                    <div class="mb-3">
+                        <h6>${venue}</h6>
+                        <div class="progress" style="height: 30px;">
+                            <div class="progress-bar bg-primary" style="width: ${(stats.team1_wins/stats.total)*100}%">
+                                ${team1}: ${stats.team1_wins}
+                            </div>
+                            <div class="progress-bar bg-danger" style="width: ${(stats.team2_wins/stats.total)*100}%">
+                                ${team2}: ${stats.team2_wins}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Season trends
+            const seasons = Object.keys(data.season_stats).sort();
+            const team1Data = seasons.map(s => data.season_stats[s].team1_wins);
+            const team2Data = seasons.map(s => data.season_stats[s].team2_wins);
+            
+            const seasonCtx = document.getElementById('seasonTrendsChart').getContext('2d');
+            new Chart(seasonCtx, {
+                type: 'line',
+                data: {
+                    labels: seasons,
+                    datasets: [
+                        {
+                            label: team1,
+                            data: team1Data,
+                            borderColor: 'rgba(13, 110, 253, 1)',
+                            backgroundColor: 'rgba(13, 110, 253, 0.2)',
+                            tension: 0.4
+                        },
+                        {
+                            label: team2,
+                            data: team2Data,
+                            borderColor: 'rgba(220, 53, 69, 1)',
+                            backgroundColor: 'rgba(220, 53, 69, 0.2)',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {display: true, text: 'Wins Per Season'}
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

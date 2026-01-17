@@ -24,6 +24,19 @@
                     <li class="nav-item"><a class="nav-link active" href="/teams">Teams</a></li>
                     <li class="nav-item"><a class="nav-link" href="/auction-impact">Auction Impact</a></li>
                     <li class="nav-item"><a class="nav-link" href="/analytics">Analytics</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="advancedDropdown" role="button" data-bs-toggle="dropdown">
+                            Advanced Analysis
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/head-to-head"><i class="fas fa-handshake"></i> Head-to-Head</a></li>
+                            <li><a class="dropdown-item" href="/venue-analysis"><i class="fas fa-map-marker-alt"></i> Venue Analysis</a></li>
+                            <li><a class="dropdown-item" href="/season-trends"><i class="fas fa-chart-line"></i> Season Trends</a></li>
+                            <li><a class="dropdown-item" href="/toss-impact"><i class="fas fa-coins"></i> Toss Impact</a></li>
+                            <li><a class="dropdown-item" href="/player-performance"><i class="fas fa-user-circle"></i> Player Performance</a></li>
+                            <li><a class="dropdown-item" href="/ipl-timeline"><i class="fas fa-history"></i> IPL Timeline</a></li>
+                        </ul>
+                    </li>
                     <li class="nav-item"><a class="nav-link" href="/history">History</a></li>
                 </ul>
             </div>
@@ -48,7 +61,7 @@
                             <span class="stat-value">{{ stats.squad_strength }}/100</span>
                         </div>
                         <div class="progress mb-3">
-                            <div class="progress-bar bg-success" style="width: {{ stats.squad_strength }}%"></div>
+                            <div class="progress-bar bg-success" style='width: {{ stats.squad_strength }}%'></div>
                         </div>
 
                         <div class="stat-row">
@@ -103,7 +116,7 @@
 
     <footer class="bg-dark text-white mt-5 py-4">
         <div class="container text-center">
-            <p class="mb-0">&copy; 2026 IPL Winner Predictor. Powered by Machine Learning.</p>
+            <p class="mb-0">&copy; 2026 IPL Winner Predictor. Powered by Machine Learning. Made By H.V.Patel And Modified To See The Changes </p>
         </div>
     </footer>
 

@@ -1,251 +1,216 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IPL 2026 - Auction Impact Analysis</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}"
-    />
-  </head>
-  <body>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
     <nav class="navbar navbar-expand-lg navbar-dark">
-      <div class="container">
-        <a class="navbar-brand" href="/">
-          <i class="fas fa-trophy"></i> IPL 2026 Predictor
-        </a>
-        <button
-          class="navbar-toggler"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarNav"
-        >
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav ms-auto">
-            <li class="nav-item">
-              <a class="nav-link" href="/">Predict Match</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="/tournament-prediction"
-                >Tournament Winner</a
-              >
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="/teams">Teams</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link active" href="/auction-impact"
-                >Auction Impact</a
-              >
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="/analytics">Analytics</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="/history">History</a>
-            </li>
-          </ul>
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-trophy"></i> IPL 2026 Predictor
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Predict Match</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/tournament-prediction">Tournament Winner</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/teams">Teams</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/auction-impact">Auction Impact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/analytics">Analytics</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="advancedDropdown" role="button" data-bs-toggle="dropdown">
+                            Advanced Analysis
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/head-to-head"><i class="fas fa-handshake"></i> Head-to-Head</a></li>
+                            <li><a class="dropdown-item" href="/venue-analysis"><i class="fas fa-map-marker-alt"></i> Venue Analysis</a></li>
+                            <li><a class="dropdown-item" href="/season-trends"><i class="fas fa-chart-line"></i> Season Trends</a></li>
+                            <li><a class="dropdown-item" href="/toss-impact"><i class="fas fa-coins"></i> Toss Impact</a></li>
+                            <li><a class="dropdown-item" href="/player-performance"><i class="fas fa-user-circle"></i> Player Performance</a></li>
+                            <li><a class="dropdown-item" href="/ipl-timeline"><i class="fas fa-history"></i> IPL Timeline</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/history">History</a></li>
+                </ul>
+            </div>
         </div>
-      </div>
     </nav>
 
     <div class="container mt-5">
-      <h2 class="text-center mb-5">
-        <i class="fas fa-gavel text-warning"></i> IPL 2026 Mini Auction Analysis
-      </h2>
+        <h2 class="text-center mb-5">
+            <i class="fas fa-gavel text-warning"></i> IPL 2026 Mini Auction Analysis
+        </h2>
 
-      <div class="row mb-5">
-        <div class="col-md-12">
-          <div class="card shadow-lg">
-            <div class="card-header bg-primary text-white">
-              <h4 class="mb-0">
-                <i class="fas fa-money-bill-wave"></i> Team-wise Auction
-                Spending
-              </h4>
+        <div class="row mb-5">
+            <div class="col-md-12">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="fas fa-money-bill-wave"></i> Team-wise Auction Spending</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Team</th>
+                                        <th>Total Spent</th>
+                                        <th>Players Bought</th>
+                                        <th>Avg per Player</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for team in auction_summary %}
+                                    <tr>
+                                        <td><strong>{{ loop.index }}</strong></td>
+                                        <td><strong>{{ team.Team }}</strong></td>
+                                        <td>₹{{ team.Total_Spent }} Cr</td>
+                                        <td>{{ team.Players_Bought }}</td>
+                                        <td>₹{{ "%.2f"|format(team.Total_Spent / team.Players_Bought) }} Cr</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="card-body">
-              <div class="table-responsive">
-                <table class="table table-hover">
-                  <thead>
-                    <tr>
-                      <th>Rank</th>
-                      <th>Team</th>
-                      <th>Total Spent</th>
-                      <th>Players Bought</th>
-                      <th>Avg per Player</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {% for team in auction_summary %}
-                    <tr>
-                      <td><strong>{{ loop.index }}</strong></td>
-                      <td><strong>{{ team.Team }}</strong></td>
-                      <td>₹{{ team.Total_Spent }} Cr</td>
-                      <td>{{ team.Players_Bought }}</td>
-                      <td>
-                        ₹{{ "%.2f"|format(team.Total_Spent /
-                        team.Players_Bought) }} Cr
-                      </td>
-                    </tr>
-                    {% endfor %}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
         </div>
-      </div>
 
-      <div class="row">
-        <div class="col-md-12">
-          <div class="card shadow-lg">
-            <div class="card-header bg-success text-white">
-              <h4 class="mb-0">
-                <i class="fas fa-star"></i> Top 10 Most Expensive Buys
-              </h4>
+        <div class="row mb-5">
+            <div class="col-md-12">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-success text-white">
+                        <h4 class="mb-0"><i class="fas fa-star"></i> Top 10 Most Expensive Buys</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Player</th>
+                                        <th>Team</th>
+                                        <th>Price</th>
+                                        <th>Role</th>
+                                        <th>Category</th>
+                                        <th>Nationality</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for player in top_buys %}
+                                    <tr>
+                                        <td><strong>{{ loop.index }}</strong></td>
+                                        <td><strong>{{ player.Player }}</strong></td>
+                                        <td>{{ player.Team }}</td>
+                                        <td class="text-success"><strong>₹{{ player.Price_Cr }} Cr</strong></td>
+                                        <td><span class="badge bg-info">{{ player.Role }}</span></td>
+                                        <td>{{ player.Category }}</td>
+                                        <td>{{ player.Nationality }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="card-body">
-              <div class="table-responsive">
-                <table class="table table-hover">
-                  <thead>
-                    <tr>
-                      <th>Rank</th>
-                      <th>Player</th>
-                      <th>Team</th>
-                      <th>Price</th>
-                      <th>Role</th>
-                      <th>Category</th>
-                      <th>Nationality</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {% for player in top_buys %}
-                    <tr>
-                      <td><strong>{{ loop.index }}</strong></td>
-                      <td><strong>{{ player.Player }}</strong></td>
-                      <td>{{ player.Team }}</td>
-                      <td class="text-success">
-                        <strong>₹{{ player.Price_Cr }} Cr</strong>
-                      </td>
-                      <td>
-                        <span class="badge bg-info">{{ player.Role }}</span>
-                      </td>
-                      <td>{{ player.Category }}</td>
-                      <td>{{ player.Nationality }}</td>
-                    </tr>
-                    {% endfor %}
-                  </tbody>
-                </table>
-              </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="fas fa-chart-bar"></i> Auction Spending Visualization</h4>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="auctionBarChart" style="max-height: 400px;"></canvas>
+                    </div>
+                </div>
             </div>
-          </div>
         </div>
-      </div>
-    </div>
-    <!-- Auction Spending Bar Chart -->
-    <div class="row mt-5">
-      <div class="col-12">
-        <div class="card shadow-lg">
-          <div class="card-header bg-primary text-white">
-            <h4 class="mb-0">
-              <i class="fas fa-chart-bar"></i> Team-wise Auction Spending
-              Visualization
-            </h4>
-          </div>
-          <div class="card-body">
-            <canvas id="auctionBarChart" style="max-height: 400px"></canvas>
-          </div>
-        </div>
-      </div>
     </div>
 
     <footer class="bg-dark text-white mt-5 py-4">
-      <div class="container text-center">
-        <p class="mb-0">
-          &copy; 2026 IPL Winner Predictor. Powered by Machine Learning.
-        </p>
-      </div>
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2026 IPL Winner Predictor. Powered by Machine Learning.</p>
+        </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script>
-      // Auction Spending Bar Chart
-      const ctx = document.getElementById('auctionBarChart').getContext('2d');
-
-      const teams = [
-          {% for team in auction_summary %}
-          '{{ team.Team }}'{% if not loop.last %},{% endif %}
-          {% endfor %}
-      ];
-
-      const spending = [
-          {% for team in auction_summary %}
-          {{ team.Total_Spent }}{% if not loop.last %},{% endif %}
-          {% endfor %}
-      ];
-
-      const players = [
-          {% for team in auction_summary %}
-          {{ team.Players_Bought }}{% if not loop.last %},{% endif %}
-          {% endfor %}
-      ];
-
-      new Chart(ctx, {
-          type: 'bar',
-          data: {
-              labels: teams,
-              datasets: [
-                  {
-                      label: 'Total Spent (Cr)',
-                      data: spending,
-                      backgroundColor: 'rgba(106, 27, 154, 0.8)',
-                      borderColor: 'rgba(106, 27, 154, 1)',
-                      borderWidth: 2
-                  },
-                  {
-                      label: 'Players Bought',
-                      data: players,
-                      backgroundColor: 'rgba(255, 193, 7, 0.8)',
-                      borderColor: 'rgba(255, 193, 7, 1)',
-                      borderWidth: 2
-                  }
-              ]
-          },
-          options: {
-              responsive: true,
-              maintainAspectRatio: true,
-              plugins: {
-                  legend: { position: 'top' },
-                  title: {
-                      display: true,
-                      text: 'IPL 2026 Mini Auction - Team Investment',
-                      font: { size: 18, weight: 'bold' }
-                  }
-              },
-              scales: {
-                  y: {
-                      beginAtZero: true,
-                      ticks: {
-                          callback: function(value) {
-                              return '₹' + value + ' Cr';
-                          }
-                      }
-                  }
-              }
-          }
-      });
+        const ctx = document.getElementById('auctionBarChart').getContext('2d');
+        
+        const teams = [
+            {% for team in auction_summary %}
+            '{{ team.Team }}'{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+        
+        const spending = [
+            {% for team in auction_summary %}
+            {{ team.Total_Spent }}{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+        
+        const players = [
+            {% for team in auction_summary %}
+            {{ team.Players_Bought }}{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+        
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: teams,
+                datasets: [
+                    {
+                        label: 'Total Spent (Cr)',
+                        data: spending,
+                        backgroundColor: 'rgba(106, 27, 154, 0.8)',
+                        borderColor: 'rgba(106, 27, 154, 1)',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Players Bought',
+                        data: players,
+                        backgroundColor: 'rgba(255, 193, 7, 0.8)',
+                        borderColor: 'rgba(255, 193, 7, 1)',
+                        borderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { position: 'top' },
+                    title: {
+                        display: true,
+                        text: 'IPL 2026 Mini Auction - Team Investment',
+                        font: { size: 18, weight: 'bold' }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + value + ' Cr';
+                            }
+                        }
+                    }
+                }
+            }
+        });
     </script>
-  </body>
+</body>
 </html>

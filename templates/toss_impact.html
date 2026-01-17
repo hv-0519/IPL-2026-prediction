@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Toss Impact Analyzer - IPL 2026</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+      <div class="container">
+        <a class="navbar-brand" href="/">
+          <i class="fas fa-trophy"></i> IPL 2026 Predictor
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="/">Predict Match</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/tournament-prediction"
+                >Tournament Winner</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/teams">Teams</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/auction-impact">Auction Impact</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/analytics">Analytics</a>
+            </li>
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link dropdown-toggle active"
+                href="#"
+                id="advancedDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+              >
+                Advanced Analysis
+              </a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item" href="/head-to-head">Head-to-Head</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/venue-analysis"
+                    >Venue Analysis</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/season-trends"
+                    >Season Trends</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/toss-impact">Toss Impact</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/player-performance"
+                    >Player Performance</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/ipl-timeline">IPL Timeline</a>
+                </li>
+              </ul>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/history">History</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container mt-5">
+      <h2 class="text-center mb-5">
+        <i class="fas fa-coins text-warning"></i> Toss Impact Analyzer
+        <br /><small class="text-muted"
+          >Statistical Hypothesis Testing on 1850+ Matches</small
+        >
+      </h2>
+
+      <div class="card shadow-lg mb-5">
+        <div class="card-body p-4">
+          <h4 class="mb-4">
+            <i class="fas fa-search"></i> Analyze Toss Impact
+          </h4>
+          <form id="tossForm">
+            <div class="row">
+              <div class="col-md-10">
+                <label class="form-label"
+                  >Select Venue (or leave for overall analysis)</label
+                >
+                <select class="form-select" id="venue">
+                  <option value="all">All Venues</option>
+                  {% for venue in venues %}
+                  <option value="{{ venue }}">{{ venue }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-warning w-100">
+                  <i class="fas fa-calculator"></i> Analyze
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="resultsSection" style="display: none">
+        <div class="row mb-4">
+          <div class="col-md-4">
+            <div class="card shadow toss-stat-card">
+              <div class="card-body text-center">
+                <h5 class="text-muted">Total Matches Analyzed</h5>
+                <h1 class="display-3" id="totalMatches">0</h1>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card shadow toss-stat-card">
+              <div class="card-body text-center">
+                <h5 class="text-muted">Toss Winner = Match Winner</h5>
+                <h1 class="display-3 text-success" id="tossWinners">0</h1>
+                <h4 class="text-success" id="tossPercentage">0%</h4>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card shadow toss-stat-card">
+              <div class="card-body text-center">
+                <h5 class="text-muted">Recommended Decision</h5>
+                <h1 class="display-4 text-primary" id="recommendation">-</h1>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <div class="card shadow">
+              <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                  <i class="fas fa-chart-pie"></i> Toss Decision Distribution
+                </h5>
+              </div>
+              <div class="card-body">
+                <canvas id="tossDecisionChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card shadow">
+              <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                  <i class="fas fa-trophy"></i> Bat vs Bowl First Success
+                </h5>
+              </div>
+              <div class="card-body">
+                <canvas id="successComparisonChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow">
+          <div class="card-header bg-info text-white">
+            <h5 class="mb-0">
+              <i class="fas fa-chart-bar"></i> Detailed Breakdown
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="stat-breakdown">
+                  <h6><i class="fas fa-bat"></i> Bat First Statistics</h6>
+                  <p>
+                    <strong>Total Matches:</strong>
+                    <span id="batFirstTotal">0</span>
+                  </p>
+                  <p><strong>Wins:</strong> <span id="batFirstWins">0</span></p>
+                  <p>
+                    <strong>Win Rate:</strong>
+                    <span id="batFirstRate" class="badge bg-success">0%</span>
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="stat-breakdown">
+                  <h6><i class="fas fa-ball"></i> Bowl First Statistics</h6>
+                  <p>
+                    <strong>Total Matches:</strong>
+                    <span id="bowlFirstTotal">0</span>
+                  </p>
+                  <p>
+                    <strong>Wins:</strong> <span id="bowlFirstWins">0</span>
+                  </p>
+                  <p>
+                    <strong>Win Rate:</strong>
+                    <span id="bowlFirstRate" class="badge bg-primary">0%</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="bg-dark text-white mt-5 py-4">
+      <div class="container text-center">
+        <p class="mb-0">
+          &copy; 2026 IPL Winner Predictor. Statistical Analysis.
+        </p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      document
+        .getElementById("tossForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const venue = document.getElementById("venue").value;
+
+          try {
+            const response = await fetch("/api/toss-impact-data", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ venue }),
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+              displayResults(data);
+            } else {
+              alert("Error: " + data.error);
+            }
+          } catch (error) {
+            alert("An error occurred");
+            console.error(error);
+          }
+        });
+
+      function displayResults(data) {
+        document.getElementById("resultsSection").style.display = "block";
+        document
+          .getElementById("resultsSection")
+          .scrollIntoView({ behavior: "smooth" });
+
+        // Update summary stats
+        document.getElementById("totalMatches").textContent =
+          data.total_matches;
+        document.getElementById("tossWinners").textContent =
+          data.toss_match_winner;
+        document.getElementById("tossPercentage").textContent =
+          data.toss_advantage_percentage + "%";
+        document.getElementById("recommendation").textContent =
+          data.recommendation;
+
+        // Update detailed breakdown
+        document.getElementById("batFirstTotal").textContent =
+          data.bat_first_total;
+        document.getElementById("batFirstWins").textContent =
+          data.bat_first_wins;
+        document.getElementById("batFirstRate").textContent =
+          data.bat_first_win_rate + "%";
+
+        document.getElementById("bowlFirstTotal").textContent =
+          data.bowl_first_total;
+        document.getElementById("bowlFirstWins").textContent =
+          data.bowl_first_wins;
+        document.getElementById("bowlFirstRate").textContent =
+          data.bowl_first_win_rate + "%";
+
+        // Toss decision pie chart
+        const decisionCtx = document
+          .getElementById("tossDecisionChart")
+          .getContext("2d");
+        new Chart(decisionCtx, {
+          type: "pie",
+          data: {
+            labels: ["Bat First", "Bowl First"],
+            datasets: [
+              {
+                data: [data.bat_first_total, data.bowl_first_total],
+                backgroundColor: [
+                  "rgba(40, 167, 69, 0.8)",
+                  "rgba(13, 110, 253, 0.8)",
+                ],
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              title: { display: true, text: "Toss Decision Distribution" },
+            },
+          },
+        });
+
+        // Success comparison chart
+        const successCtx = document
+          .getElementById("successComparisonChart")
+          .getContext("2d");
+        new Chart(successCtx, {
+          type: "bar",
+          data: {
+            labels: ["Bat First", "Bowl First"],
+            datasets: [
+              {
+                label: "Win Rate (%)",
+                data: [data.bat_first_win_rate, data.bowl_first_win_rate],
+                backgroundColor: [
+                  "rgba(40, 167, 69, 0.8)",
+                  "rgba(13, 110, 253, 0.8)",
+                ],
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true, max: 100 } },
+            plugins: {
+              title: { display: true, text: "Success Rate Comparison" },
+            },
+          },
+        });
+      }
+    </script>
+  </body>
+</html>
